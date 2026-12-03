@@ -5,8 +5,17 @@ import { hoyLocal, sumarDias } from "@/lib/entreno";
 import { listaDeCompras } from "@/lib/menu";
 import { indiceDia, menuVigente } from "@/lib/menu-actual";
 import { obtenerRepo } from "@/lib/sesion";
+import { SoloPro } from "@/components/solo-pro";
 
 export default async function Lista() {
+  return (
+    <SoloPro funcion="menu">
+      <ListaPro />
+    </SoloPro>
+  );
+}
+
+async function ListaPro() {
   const repo = await obtenerRepo();
   const [perfil, medidas] = await Promise.all([repo.perfil(), repo.medidas()]);
   if (!perfil) redirect("/bienvenida");

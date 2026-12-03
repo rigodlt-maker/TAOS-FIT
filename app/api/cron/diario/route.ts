@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (!cronAutorizado(req)) return new Response("No autorizado", { status: 401 });
   try {
     // Nube F1: el mismo recordatorio para cada usuario (en modo propia, solo el dueño)
-    const r = await porCadaUsuario(recordarA);
+    const r = await porCadaUsuario(recordarA, { soloPro: true }); // Nube: los recordatorios son de Pro
     return Response.json({ ok: true, usuarios: r.usuarios, fallas: r.fallas, avisos: r.resultados.reduce((t, x) => t + x.avisos, 0) });
   } catch (e) {
     console.error(e);

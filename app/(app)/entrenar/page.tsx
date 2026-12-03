@@ -13,16 +13,19 @@ import { cambiarEjercicioSiempre, guardarEjercicio } from "@/lib/acciones";
 import { calentamiento, minutosDe } from "@/lib/calentamiento";
 import { ejercicioPorId } from "@/lib/ejercicios";
 import { diaQueToca, fechaBonita, hoyLocal } from "@/lib/entreno";
-import { sesionesDe, sugerir } from "@/lib/progresion";
+import { sesionesDe, sinProgresion, sugerir } from "@/lib/progresion";
 import { RANGO_LUGAR, lugarDelDia, objetivoPara } from "@/lib/objetivos";
 import { aCasa, alternativas, conVolumen, prescripcion } from "@/lib/rutina";
-import { obtenerRepo } from "@/lib/sesion";
+import { obtenerRepo, planActual } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
+import { SoloPro } from "@/components/solo-pro";
 
 const COLORES = { nuevo: "text-muted-foreground", subir: "text-primary", mantener: "text-muted-foreground", bajar: "text-destructive", estancado: "text-destructive" };
 const redondear = (kg: number) => Math.max(0, Math.round(kg / 2.5) * 2.5);
 
 export default async function Entrenar({ searchParams }: { searchParams: Promise<{ dia?: string; c?: string | string[]; casa?: string }> }) {
+  // Nube Gratis: sin progresión automática (ver lib/planes.ts); registrar series, peso y reps sigue igual
+  const gratis = (await planActual()) === "gratis";
   const params = await searchParams;
   const repo = await obtenerRepo();
   const [perfil, plan, series] = await Promise.all([repo.perfil(), repo.planActivo(), repo.series()]);
@@ -52,7 +55,7 @@ export default async function Entrenar({ searchParams }: { searchParams: Promise
   const primero = dia.ejercicios[0];
   const zonas = dia.ejercicios.flatMap((e) => ejercicioPorId(cambiosHoy.get(e.ejercicio) ?? e.ejercicio)?.zonas ?? []);
   const movs = calentamiento(zonas, perfil.lesiones, perfilHoy.lugar);
-  const pesoPrimero = primero ? sugerir(primero, series.filter((s) => s.ejercicio === (cambiosHoy.get(primero.ejercicio) ?? primero.ejercicio) && s.fecha < hoy)).peso : null;
+  const pesoPrimero = primero ? (gratis ? sinProgresion : sugerir)(primero, series.filter((s) => s.ejercicio === (cambiosHoy.get(primero.ejercicio) ?? primero.ejercicio) && s.fecha < hoy)).peso : null;
 
   // Lo que toca de cada ejercicio hoy. Si "en casa" lo cambió por uno con tu peso, series y repeticiones se calculan para ese ejercicio
   const planDe = (o: (typeof dia.ejercicios)[number], n: number) => {
@@ -120,6 +123,12 @@ export default async function Entrenar({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
+      {gratis && series.some((s) => s.fecha < hoy) && (
+        <SoloPro funcion="progresion" detalle="Abajo ves lo que hiciste la última vez para repetirlo o ajustarlo tú. Con Pro, la app te dice cuánto subir en cada ejercicio y cambia el que se estanca. Pruébalo 7 días gratis.">
+          {null}
+        </SoloPro>
+      )}
+
       {dia.ejercicios.map((original, n) => {
         if (casa.sinEquivalente.includes(original.ejercicio)) return null;
         const id = cambiosHoy.get(original.ejercicio) ?? original.ejercicio;
@@ -128,7 +137,7 @@ export default async function Entrenar({ searchParams }: { searchParams: Promise
         if (!ej) return null;
         const historial = series.filter((s) => s.ejercicio === id && s.fecha < hoy);
         const deHoy = series.filter((s) => s.ejercicio === id && s.fecha === hoy).sort((a, b) => a.serie - b.serie);
-        const sug = sugerir(e, historial, perfil.pausa_hasta, hoy);
+        const sug = gratis ? sinProgresion(e, historial) : sugerir(e, historial, perfil.pausa_hasta, hoy);
         const ultima = sesionesDe(historial, id)[0];
         const filas = Math.max(e.series, deHoy.length);
         const otros = alternativas(original.ejercicio, perfilHoy, [...enPlan, ...cambiosHoy.values()]).slice(0, 3);

@@ -11,10 +11,11 @@ import { enlaceCalendario } from "@/lib/calendario";
 import { ejercicioPorId } from "@/lib/ejercicios";
 import { conVolumen } from "@/lib/rutina";
 import { descanso, hoyLocal } from "@/lib/entreno";
-import { obtenerRepo } from "@/lib/sesion";
+import { obtenerRepo, planActual } from "@/lib/sesion";
 import { NOMBRES_LUGAR, NOMBRES_OBJETIVO } from "@/lib/tipos";
 
 export default async function Rutina({ searchParams }: { searchParams: Promise<{ nueva?: string }> }) {
+  const gratis = (await planActual()) === "gratis"; // Nube: los recordatorios son de Pro
   const { nueva } = await searchParams;
   const repo = await obtenerRepo();
   const [perfil, plan] = await Promise.all([repo.perfil(), repo.planActivo()]);
@@ -34,7 +35,11 @@ export default async function Rutina({ searchParams }: { searchParams: Promise<{
         <Link href="/ejercicios" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border text-sm">
           <Dumbbell className="size-5 text-primary" /> Todos los ejercicios
         </Link>
-        {calendario ? (
+        {gratis ? (
+          <Link href="/mas#plan" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border px-2 text-center text-xs">
+            <CalendarPlus className="size-5 shrink-0 text-primary" /> 🔒 Recordatorios en tu calendario · Pro
+          </Link>
+        ) : calendario ? (
           <a href={calendario} target="_blank" className="flex min-h-12 items-center justify-center gap-2 rounded-xl border text-sm">
             <CalendarPlus className="size-5 text-primary" /> A mi calendario
           </a>

@@ -11,6 +11,8 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { enlaceCalendario } from "@/lib/calendario";
 import { hoyLocal } from "@/lib/entreno";
 import { correoActual, obtenerRepo } from "@/lib/sesion";
+import { TuPlan } from "@/components/plan-uso";
+import { esNube } from "@/lib/modo";
 
 // Mosaico grande con ícono: todo a la vista, nada escondido
 function Mosaico({ href, icono: Icono, titulo, detalle, externo }: { href: string; icono: typeof MapPin; titulo: string; detalle: string; externo?: boolean }) {
@@ -82,12 +84,13 @@ export default async function Yo() {
           Ver el tutorial otra vez
         </a>
         {/* Lo calcula scripts/integridad.cjs al publicar: sirve para soporte (pide captura de esta línea) */}
-        {process.env.NEXT_PUBLIC_TAOS_MODIFICADA && (
+        {process.env.NEXT_PUBLIC_TAOS_MODIFICADA && !esNube() && (
           <p className="mt-1 text-center text-xs text-muted-foreground">
             {process.env.NEXT_PUBLIC_TAOS_MODIFICADA === "1" ? "Versión modificada · sin soporte de TAOS" : "Versión original de TAOS ✓"}
           </p>
         )}
       </Card>
+      <TuPlan />
       <MisDatos />
       {repo.modo === "supabase" && (
         <Card id="contrasena" className="scroll-mt-24">

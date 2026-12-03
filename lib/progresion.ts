@@ -36,6 +36,23 @@ export function sugerir(plan: EjercicioPlan, historial: Serie[], pausa: string |
   return s;
 }
 
+// TAOS Nube · Plan Gratis: sin progresión automática. Se muestra lo que hiciste la última vez (para repetirlo o
+// ajustarlo tú) y el rango del plan; la sugerencia de cuánto subir es de Pro.
+export function sinProgresion(plan: EjercicioPlan, historial: Serie[]): Sugerencia {
+  const unidad = plan.segundos ? "s" : " reps";
+  const meta = `${plan.series} × ${plan.reps_min}–${plan.reps_max}${unidad}`;
+  const ultima = sesionesDe(historial, plan.ejercicio)[0];
+  if (!ultima) return sugerirBase(plan, []);
+  const peso = Math.max(...ultima.map((s) => s.peso_kg));
+  const reps = ultima.map((s) => s.reps).join(", ");
+  return {
+    peso: peso > 0 ? peso : null,
+    meta,
+    tipo: "mantener",
+    mensaje: `La última vez: ${peso > 0 ? `${peso} kg · ` : ""}${reps}${unidad}. 🔒 La sugerencia automática de cuánto subir es de Pro.`,
+  };
+}
+
 function sugerirBase(plan: EjercicioPlan, historial: Serie[]): Sugerencia {
   const unidad = plan.segundos ? "s" : " reps";
   const rango = `${plan.series} × ${plan.reps_min}–${plan.reps_max}${unidad}`;

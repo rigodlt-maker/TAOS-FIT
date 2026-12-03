@@ -13,6 +13,7 @@ import { calcularObjetivos } from "@/lib/nutricion";
 import { costoSemana } from "@/lib/precios";
 import { obtenerRepo } from "@/lib/sesion";
 import { cn } from "@/lib/utils";
+import { SoloPro } from "@/components/solo-pro";
 
 const DIAS_CORTOS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -101,6 +102,7 @@ export default async function Comida({ searchParams }: { searchParams: Promise<{
         </details>
       </Card>
 
+      <SoloPro funcion="menu" detalle="Tus metas de arriba son gratis. Con Pro: tu menú de la semana cuadrado a esas metas, la lista del súper y el menú económico. Pruébalo 7 días gratis.">
       <Card className="grid gap-2">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -188,6 +190,7 @@ export default async function Comida({ searchParams }: { searchParams: Promise<{
           Otro menú
         </BotonAccion>
       </div>
+      </SoloPro>
       <CardDescription className="text-center">
         ¿No te gusta algo o cocinas distinto? Cámbialo en <Link href="/perfil#comida" className="text-primary underline">Mi perfil › Comida</Link>. Los valores son aproximados; si
         tienes una condición médica, consulta a un profesional de la nutrición.
